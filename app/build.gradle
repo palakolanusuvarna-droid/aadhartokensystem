@@ -6,7 +6,7 @@ plugins {
 //  ఇక్కడ మాత్రమే మార్చండి (వేరే ఫైల్స్ ముట్టుకోవాల్సిన అవసరం లేదు)
 // =====================================================================
 // Apps Script లో Deploy > Manage deployments లో ఉన్న Web app URL (/exec తో ముగుస్తుంది)
-def WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxyP26sS77iZzNxlnqrVum1jFhV4zWZRWlUvGXo9ZdrnOUlhUfNqksUJjWFkR9oVVSUMQ/exec"
+def WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyrVQq6XrgYRZV-VuB5fOV3LPC33IYQm-hPcr1WGYYY9bvTgyCAIkbdIlPNq3K8wP_H/exec"
 // ఫోన్‌లో యాప్ ఐకాన్ కింద కనిపించే పేరు
 def APP_NAME = "Aadhar Token System"
 // Play Store ప్రత్యేక ID — ఒకసారి Play Store లో అప్‌లోడ్ చేశాక ఎప్పుడూ మార్చకూడదు
