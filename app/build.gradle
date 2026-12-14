@@ -58,6 +58,12 @@ android {
     }
 }
 
+configurations.configureEach {
+    // పాత kotlin-stdlib-jdk7/jdk8 వల్ల వచ్చే "Duplicate class" ఎర్రర్ రాకుండా
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.core:core:1.13.1'
