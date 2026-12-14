@@ -1,5 +1,6 @@
 package com.aadhartoken.app;
 
+import android.Manifest;
 import android.app.Dialog;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
@@ -7,6 +8,7 @@ import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
@@ -23,6 +25,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.MimeTypeMap;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
@@ -85,6 +88,9 @@ public class MainActivity extends AppCompatActivity {
 
     private ValueCallback<Uri[]> filePathCallback;
     private ActivityResultLauncher<Intent> fileChooserLauncher;
+    private ActivityResultLauncher<String[]> locLauncher;
+    private GeolocationPermissions.Callback geoCallback;
+    private String geoOrigin;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
 
     @Override
@@ -130,6 +136,14 @@ public class MainActivity extends AppCompatActivity {
                     filePathCallback = null;
                 });
 
+        locLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestMultiplePermissions(), res -> {
+                    boolean ok = Boolean.TRUE.equals(res.get(Manifest.permission.ACCESS_FINE_LOCATION))
+                            || Boolean.TRUE.equals(res.get(Manifest.permission.ACCESS_COARSE_LOCATION));
+                    if (geoCallback != null) geoCallback.invoke(geoOrigin, ok, false);
+                    geoCallback = null;
+                });
+
         setupWebView(webView, null);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -143,7 +157,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        mode = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_MODE, "customer");
+        mode = "customer"; // కొత్త యాప్‌లో రోల్ పేజీలోనే ఎంచుకుంటారు
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
@@ -165,12 +179,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void showMenu() {
         String other = "operator".equals(mode) ? "👤 కస్టమర్ పేజీ" : "🧑‍💼 ఆపరేటర్ పేజీ";
-        String[] items = {"🔄 రీలోడ్ (Reload)", other, "🚪 యాప్ నుంచి బయటకు (Exit)"};
+        String[] items = {"🔄 రీలోడ్ (Reload)", "🚪 యాప్ నుంచి బయటకు (Exit)"};
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.app_name))
                 .setItems(items, (d, which) -> {
-                    if (which == 0) loadMode(mode);
-                    else if (which == 1) loadMode("operator".equals(mode) ? "customer" : "operator");
+                    if (which == 0) loadMode("customer");
                     else finish();
                 })
                 .setNegativeButton("రద్దు", null)
@@ -183,6 +196,7 @@ public class MainActivity extends AppCompatActivity {
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setGeolocationEnabled(true);
         s.setSupportMultipleWindows(true);
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setLoadWithOverviewMode(true);
@@ -265,6 +279,18 @@ public class MainActivity extends AppCompatActivity {
                     toast("ఫైల్ ఎంచుకునే యాప్ దొరకలేదు");
                     return false;
                 }
+            }
+
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+                geoOrigin = origin;
+                geoCallback = callback;
+                locLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
             }
 
             @Override
